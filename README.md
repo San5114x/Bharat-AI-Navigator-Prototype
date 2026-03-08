@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Bharat-AI-Navigator-Prototype
 =======
 🇮🇳 Karnataka Government Schemes Portal
@@ -14,6 +14,10 @@ Inspired by real public platforms such as Seva Sindhu and Digital India services
 🌐 Live Demo
 
 Frontend hosted on AWS CloudFront.
+🚀 **Live Demo:**  
+https://dfouxqp2s0g8o.cloudfront.net
+
+An AI-powered portal that helps citizens discover government welfare schemes in simple language with multilingual support and voice assistance.
 
 Features available in the demo:
 	•	Browse 3400+ schemes
