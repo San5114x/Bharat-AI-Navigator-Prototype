@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat AI Scheme Navigator | Karnataka Government Schemes Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Kannada&family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --gold: #F5A623;
+    --deep-red: #C0392B;
+    --karnataka-red: #CC0000;
+    --forest: #1A5C38;
+    --forest-light: #2E8B57;
+    --cream: #FFF9F0;
+    --ivory: #FFFDF7;
+    --charcoal: #1C1C1E;
+    --slate: #3A3A3C;
+    --muted: #6E6E73;
+    --border: #E5DDD0;
+    --card-bg: #FFFFFF;
+    --shadow: rgba(0,0,0,0.08);
+    --shadow-deep: rgba(0,0,0,0.18);
+    --gradient-hero: linear-gradient(135deg, #1A5C38 0%, #2E8B57 40%, #CC0000 100%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--charcoal); overflow-x: hidden; }
+
+  /* TICKER */
+  .ticker-bar { background: var(--karnataka-red); color: white; padding: 8px 0; display: flex; align-items: center; overflow: hidden; position: relative; z-index: 100; }
+  .ticker-label { background: var(--saffron); color: white; padding: 4px 18px; font-weight: 700; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+  .ticker-label::before { content: "🔔"; font-size: 14px; }
+  .ticker-scroll { display: flex; animation: ticker-scroll 50s linear infinite; white-space: nowrap; padding-left: 40px; }
+  .ticker-scroll:hover { animation-play-state: paused; }
+  .ticker-item { font-size: 13px; padding: 0 40px; cursor: pointer; }
+  .ticker-item::after { content: "●"; margin-left: 40px; opacity: 0.4; }
+  @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* HEADER */
+  header { background: white; border-bottom: 3px solid var(--forest); position: sticky; top: 0; z-index: 99; box-shadow: 0 2px 20px var(--shadow); }
+  .header-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .logo-emblem { width: 52px; height: 52px; background: var(--gradient-hero); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; box-shadow: 0 3px 12px rgba(26,92,56,0.3); }
+  .logo-text h1 { font-family: 'Tiro Kannada', serif; font-size: 20px; color: var(--forest); line-height: 1; }
+  .logo-text p { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; margin-top: 2px; }
+  nav { display: flex; gap: 4px; align-items: center; }
+  nav a { text-decoration: none; color: var(--slate); font-size: 13.5px; font-weight: 500; padding: 6px 12px; border-radius: 6px; transition: all 0.2s; }
+  nav a:hover { background: var(--cream); color: var(--forest); }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Language */
+  .lang-toggle { display: flex; background: var(--cream); border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden; padding: 2px; }
+  .lang-btn { border: none; background: transparent; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 16px; transition: all 0.2s; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .lang-btn.active { background: var(--forest); color: white; }
+  .tts-btn { background: var(--forest); color: white; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .tts-btn:hover { background: var(--forest-light); transform: translateY(-1px); }
+  .mic-btn { background: var(--karnataka-red); color: white; border: none; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .mic-btn.listening { animation: pulse-red 1s infinite; }
+  @keyframes pulse-red { 0%,100% { box-shadow: 0 0 0 0 rgba(204,0,0,0.4); } 50% { box-shadow: 0 0 0 8px rgba(204,0,0,0); } }
+
+  /* HERO */
+  .hero { background: var(--gradient-hero); position: relative; overflow: hidden; padding: 80px 24px; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .hero-content { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 1; }
+  .hero h2 { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 900; color: white; line-height: 1.1; margin-bottom: 8px; }
+  .hero-kannada { font-family: 'Tiro Kannada', serif; font-size: 32px; color: rgba(255,255,255,0.85); margin-bottom: 20px; display: block; }
+  .hero p { color: rgba(255,255,255,0.85); font-size: 17px; line-height: 1.7; margin-bottom: 32px; }
+  .hero-stats { display: flex; gap: 32px; margin-bottom: 36px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: var(--gold); display: block; }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { background: var(--saffron); color: white; border: none; padding: 14px 28px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-primary:hover { background: #E55D00; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,0,0.4); }
+  .btn-outline { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); padding: 14px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); }
+
+  /* Search Card */
+  .hero-search-card { background: white; border-radius: 16px; padding: 32px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .hero-search-card h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--charcoal); margin-bottom: 6px; }
+  .hero-search-card > p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .search-fields { display: flex; flex-direction: column; gap: 14px; }
+  .search-field label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .search-field select, .search-field input { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--charcoal); background: var(--ivory); outline: none; transition: border-color 0.2s; }
+  .search-field select:focus, .search-field input:focus { border-color: var(--forest); }
+  .search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .btn-search { width: 100%; background: var(--forest); color: white; border: none; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .btn-search:hover { background: var(--forest-light); transform: translateY(-1px); }
+
+  /* SECTION COMMON */
+  section { padding: 80px 24px; }
+  .section-inner { max-width: 1400px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 56px; }
+  .section-badge { display: inline-block; background: rgba(26,92,56,0.1); color: var(--forest); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; border: 1px solid rgba(26,92,56,0.2); }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 900; color: var(--charcoal); margin-bottom: 12px; }
+  .section-header p { font-size: 16px; color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.7; }
+
+  /* DEPARTMENTS */
+  .dept-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+  .dept-tab { border: none; padding: 10px 20px; border-radius: 24px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; background: white; color: var(--slate); border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif; }
+  .dept-tab.active, .dept-tab:hover { background: var(--forest); color: white; border-color: var(--forest); }
+
+  /* SCHEMES GRID */
+  .schemes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .scheme-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px var(--shadow); transition: all 0.3s; border: 1px solid var(--border); position: relative; cursor: pointer; }
+  .scheme-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px var(--shadow-deep); }
+  .scheme-card-header { padding: 20px; display: flex; align-items: flex-start; gap: 14px; border-bottom: 1px solid var(--border); }
+  .scheme-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .scheme-meta { flex: 1; }
+  .scheme-meta h3 { font-size: 15px; font-weight: 700; color: var(--charcoal); line-height: 1.3; margin-bottom: 6px; }
+  .scheme-dept { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .scheme-card-body { padding: 16px 20px; }
+  .scheme-card-body p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+  .eligibility-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tag { background: var(--cream); color: var(--slate); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); }
+  .level-tag { background: rgba(26,92,56,0.1); color: var(--forest); padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; border: 1px solid rgba(26,92,56,0.2); }
+  .scheme-card-footer { padding: 14px 20px; background: var(--cream); display: flex; gap: 8px; }
+  .btn-sm { flex: 1; padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; font-family: 'DM Sans', sans-serif; border: none; text-decoration: none; display: inline-block; }
+  .btn-sm-primary { background: var(--forest); color: white; }
+  .btn-sm-primary:hover { background: var(--forest-light); }
+  .btn-sm-outline { background: white; color: var(--forest); border: 1.5px solid var(--forest); }
+  .btn-sm-outline:hover { background: var(--forest); color: white; }
+  .new-badge { position: absolute; top: 14px; right: 14px; background: var(--karnataka-red); color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+
+  /* PAGINATION */
+  .pagination-bar { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 48px; }
+  .load-more-btn { background: var(--forest); color: white; border: none; padding: 14px 36px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+  .load-more-btn:hover { background: var(--forest-light); transform: translateY(-2px); }
+  .schemes-count { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+  /* TRACKER */
+  .tracker-section { background: var(--charcoal); }
+  .tracker-section .section-header h2 { color: white; }
+  .tracker-section .section-badge { background: rgba(245,166,35,0.15); color: var(--gold); border-color: rgba(245,166,35,0.3); }
+  .tracker-section .section-header p { color: rgba(255,255,255,0.6); }
+  .tracker-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 40px; max-width: 700px; margin: 0 auto; }
+  .tracker-input-row { display: flex; gap: 12px; margin-bottom: 40px; }
+  .tracker-input { flex: 1; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 14px 18px; font-size: 15px; font-family: 'DM Sans', sans-serif; color: white; outline: none; transition: border-color 0.2s; }
+  .tracker-input::placeholder { color: rgba(255,255,255,0.35); }
+  .tracker-input:focus { border-color: var(--gold); }
+  .btn-track { background: var(--gold); color: var(--charcoal); border: none; padding: 14px 28px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap; }
+  .btn-track:hover { background: #F5B733; transform: translateY(-1px); }
+  .progress-steps { display: flex; align-items: center; gap: 0; }
+  .progress-step { flex: 1; position: relative; text-align: center; }
+  .step-circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 13px; position: relative; z-index: 1; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.3); font-weight: 700; font-family: 'DM Sans', sans-serif; transition: all 0.4s; }
+  .step-circle.done { background: var(--forest-light); border-color: var(--forest-light); color: white; }
+  .step-circle.active { background: var(--gold); border-color: var(--gold); color: var(--charcoal); box-shadow: 0 0 20px rgba(245,166,35,0.5); }
+  .progress-step::before { content: ''; position: absolute; top: 22px; left: 50%; right: -50%; height: 2px; background: rgba(255,255,255,0.1); z-index: 0; }
+  .progress-step:last-child::before { display: none; }
+  .progress-step.done::before { background: var(--forest-light); }
+  .step-label { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 600; }
+  .step-label.active-label { color: var(--gold); }
+  #tracker-result { display: none; }
+  #tracker-result.visible { display: block; }
+
+  /* GUIDE */
+  .guide-section { background: white; }
+  .guide-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px; }
+  .guide-step { position: relative; }
+  .guide-step-num { width: 56px; height: 56px; background: var(--gradient-hero); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: white; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(26,92,56,0.25); }
+  .guide-step h3 { font-size: 16px; font-weight: 700; color: var(--charcoal); margin-bottom: 8px; }
+  .guide-step p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+  /* MAP */
+  .map-section { background: var(--cream); }
+  .map-container { display: grid; grid-template-columns: 380px 1fr; gap: 28px; min-height: 500px; }
+  .district-list { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+  .district-search { padding: 16px; border-bottom: 1px solid var(--border); }
+  .district-search input { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none; }
+  .district-scroll { height: 430px; overflow-y: auto; }
+  .district-scroll::-webkit-scrollbar { width: 4px; }
+  .district-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .district-item { padding: 14px 16px; border-bottom: 1px solid var(--cream); cursor: pointer; transition: background 0.15s; display: flex; align-items: center; gap: 10px; }
+  .district-item:hover, .district-item.active { background: rgba(26,92,56,0.05); }
+  .district-item.active { border-left: 3px solid var(--forest); }
+  .district-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--forest-light); flex-shrink: 0; }
+  .district-info h4 { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+  .district-info p { font-size: 11px; color: var(--muted); }
+  .map-display { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; position: relative; }
+  .map-visual { width: 100%; height: 100%; min-height: 460px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9, #a5d6a7); position: relative; display: flex; align-items: center; justify-content: center; }
+  .map-pin { position: absolute; cursor: pointer; transform: translate(-50%, -100%); transition: transform 0.2s; }
+  .map-pin:hover { transform: translate(-50%, -110%) scale(1.2); }
+  .pin-icon { width: 32px; height: 32px; background: var(--karnataka-red); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+  .pin-icon::after { content: '●'; color: white; font-size: 10px; transform: rotate(45deg); display: block; }
+  .office-detail-card { position: absolute; bottom: 20px; right: 20px; background: white; border-radius: 12px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); min-width: 220px; border-left: 4px solid var(--forest); }
+  .office-detail-card h4 { font-size: 15px; font-weight: 700; color: var(--charcoal); margin-bottom: 8px; }
+  .office-detail-card p { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+  /* SUCCESS STORIES */
+  .stories-section { background: white; }
+  .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
+  .story-card { background: var(--cream); border-radius: 16px; padding: 28px; border: 1px solid var(--border); position: relative; transition: all 0.3s; }
+  .story-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px var(--shadow); }
+  .story-card::before { content: '"'; position: absolute; top: 16px; right: 24px; font-family: 'Playfair Display', serif; font-size: 80px; color: var(--forest); opacity: 0.1; line-height: 1; }
+  .story-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--gradient-hero); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+  .story-card p { font-size: 14px; color: var(--slate); line-height: 1.8; margin-bottom: 20px; font-style: italic; }
+  .story-person h4 { font-size: 15px; font-weight: 700; color: var(--charcoal); }
+  .story-person span { font-size: 12px; color: var(--forest); font-weight: 600; }
+  .story-scheme-tag { display: inline-block; margin-top: 12px; background: rgba(26,92,56,0.1); color: var(--forest); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.3s; backdrop-filter: blur(4px); }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal { background: white; border-radius: 20px; padding: 36px; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s; position: relative; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: var(--cream); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--charcoal); margin-bottom: 8px; line-height: 1.3; }
+  .modal-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+  .modal-section-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; margin-top: 20px; }
+  .modal p { font-size: 14px; color: var(--slate); line-height: 1.7; }
+  .modal ul { padding-left: 18px; }
+  .modal li { font-size: 14px; color: var(--slate); margin-bottom: 6px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .btn-download { flex: 1; background: var(--forest); color: white; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; min-width: 140px; }
+  .btn-download:hover { background: var(--forest-light); }
+  .btn-apply { flex: 1; background: var(--saffron); color: white; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; min-width: 140px; }
+  .btn-apply:hover { background: #E55D00; }
+  .btn-tts-modal { flex: 1; background: var(--charcoal); color: white; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; min-width: 140px; }
+  .btn-tts-modal:hover { background: var(--slate); }
+  .btn-tts-modal.speaking { background: var(--karnataka-red); animation: pulse-red 1.5s infinite; }
+  .btn-ai-explain { width: 100%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 13px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif; margin-top: 8px; }
+  .btn-ai-explain:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ai-explain:disabled { opacity: 0.6; cursor: wait; }
+  .ai-explanation-box { margin-top: 16px; background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08)); border: 1px solid rgba(102,126,234,0.2); border-radius: 12px; padding: 20px; display: none; }
+  .ai-explanation-box.visible { display: block; }
+  .ai-explanation-box .ai-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: #667eea; text-transform: uppercase; letter-spacing: 1px; }
+  .ai-explanation-box p { font-size: 14px; color: var(--slate); line-height: 1.8; }
+  .modal-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--cream); border-radius: 10px; padding: 4px; }
+  .modal-tab { flex: 1; padding: 8px 12px; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; color: var(--muted); background: transparent; transition: all 0.2s; }
+  .modal-tab.active { background: white; color: var(--forest); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* FOOTER */
+  footer { background: var(--charcoal); color: rgba(255,255,255,0.7); padding: 60px 24px 32px; }
+  .footer-inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  .footer-brand h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: white; margin-bottom: 8px; }
+  .footer-brand p { font-size: 13px; line-height: 1.7; }
+  .footer-col h4 { font-size: 13px; font-weight: 700; color: white; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+  .footer-col a { display: block; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 13px; margin-bottom: 8px; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+
+  /* TTS BAR */
+  .tts-bar { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--charcoal); color: white; padding: 12px 24px; border-radius: 40px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); z-index: 998; opacity: 0; visibility: hidden; transition: all 0.3s; font-size: 14px; min-width: 320px; }
+  .tts-bar.active { opacity: 1; visibility: visible; }
+  .tts-bar .tts-close { background: rgba(255,255,255,0.15); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+  .tts-equalizer { display: flex; align-items: center; gap: 3px; }
+  .eq-bar { width: 3px; border-radius: 2px; background: var(--gold); animation: eq-animate 0.8s infinite ease-in-out; }
+  .eq-bar:nth-child(1) { height: 12px; animation-delay: 0s; }
+  .eq-bar:nth-child(2) { height: 18px; animation-delay: 0.15s; }
+  .eq-bar:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+  .eq-bar:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+  @keyframes eq-animate { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.4); } }
+
+  /* LANG MODAL */
+  .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+  .lang-option { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--cream); }
+  .lang-option:hover, .lang-option.selected { border-color: var(--forest); background: rgba(26,92,56,0.05); }
+  .lang-option .lang-native { font-size: 18px; display: block; margin-bottom: 4px; }
+  .lang-option .lang-name { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  /* NOTIFICATION */
+  .notification { position: fixed; top: 90px; right: 24px; background: var(--forest); color: white; padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,0.2); transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 10px; max-width: 320px; }
+  .notification.show { transform: translateX(0); }
+
+  /* FADE IN */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* LOADING SPINNER */
+  .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+  @media (max-width: 1024px) { .hero-content { grid-template-columns: 1fr; } .map-container { grid-template-columns: 1fr; } .footer-inner { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 768px) { .hero h2 { font-size: 36px; } nav { display: none; } .footer-inner { grid-template-columns: 1fr; } .tracker-input-row { flex-direction: column; } .header-actions { gap: 4px; } .modal { padding: 20px; } }
+</style>
+</head>
+<body>
+
+<!-- LIVE TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-label">LIVE UPDATES</div>
+  <div style="overflow:hidden;flex:1;">
+    <div class="ticker-scroll" id="tickerScroll">
+      <span class="ticker-item">🆕 Gruha Lakshmi Scheme: ₹2000/month for women heads of household - Apply Now</span>
+      <span class="ticker-item">📢 Krishi Bhagya 2025: Agricultural support expanded to 1.2 lakh farmers</span>
+      <span class="ticker-item">🎓 Vidya Samarthya Scholarship: Applications open till March 31, 2026</span>
+      <span class="ticker-item">🏥 Arogya Bhagya: Free health insurance enhanced to ₹5 lakh per family</span>
+      <span class="ticker-item">🏠 Ashraya Housing Scheme: New 20,000 homes sanctioned for BPL families</span>
+      <span class="ticker-item">👩‍💼 Mahila Udyoga Nidhi: Women entrepreneurs can now apply for ₹5 lakh loans</span>
+      <span class="ticker-item">🌾 PM Kisan Samman Nidhi: ₹6000/year for all farmers - Register today</span>
+      <span class="ticker-item">🎓 National Scholarship Portal: 1000+ scholarships for students - Deadline approaching</span>
+      <span class="ticker-item">🆕 Gruha Lakshmi Scheme: ₹2000/month for women heads of household - Apply Now</span>
+      <span class="ticker-item">📢 Krishi Bhagya 2025: Agricultural support expanded to 1.2 lakh farmers</span>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <div class="logo-emblem">🏛️</div>
+      <div class="logo-text">
+        <h1>Bharat AI Scheme Navigator</h1>
+        <p data-i18n="portalSubtitle">Karnataka Government Schemes Portal</p>
+      </div>
+    </a>
+    <nav>
+      <a href="#schemes" data-i18n="navSchemes">Schemes</a>
+      <a href="#tracker" data-i18n="navTrack">Track Status</a>
+      <a href="#guide" data-i18n="navGuide">Apply Guide</a>
+      <a href="#map" data-i18n="navDistrict">District Offices</a>
+      <a href="#stories" data-i18n="navStories">Success Stories</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('en', this)">EN</button>
+        <button class="lang-btn" onclick="setLang('kn', this)" style="font-family:'Tiro Kannada',serif;">ಕನ್ನಡ</button>
+        <button class="lang-btn" onclick="setLang('hi', this)">हिंदी</button>
+        <button class="lang-btn" onclick="openLangModal()">+More</button>
+      </div>
+      <button class="tts-btn" onclick="toggleTTS()" data-i18n="listenBtn" id="ttsBtn">🔊 Listen</button>
+      <button class="mic-btn" onclick="toggleSpeechInput()" data-i18n="speakBtn" id="micBtn">🎤 Speak</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div>
+      <span class="hero-kannada" id="heroTitle">For The People</span>
+      <h2 id="heroTitle" data-i18n="heroTitle">Government<br>Schemes for<br>Every Citizen</h2>
+      <p id="heroDesc" data-i18n="heroDesc">Access 3,400+ government welfare schemes from Karnataka and across India. Search by eligibility, get AI explanations in your language, and track your application — all in one place.</p>
+      <div class="hero-stats">
+        <div class="stat-item"><span class="stat-num">3,400+</span><span class="stat-label" data-i18n="statSchemes">Active Schemes</span></div>
+        <div class="stat-item"><span class="stat-num">8</span><span class="stat-label" data-i18n="statDepts">Departments</span></div>
+        <div class="stat-item"><span class="stat-num">30</span><span class="stat-label" data-i18n="statDistricts">Districts</span></div>
+        <div class="stat-item"><span class="stat-num">2.4M+</span><span class="stat-label" data-i18n="statBeneficiaries">Beneficiaries</span></div>
+      </div>
+      <div class="hero-ctas">
+        <a href="#schemes" class="btn-primary">🔍 Find My Scheme</a>
+        <a href="#tracker" class="btn-outline">📋 Track Application</a>
+      </div>
+    </div>
+    <div class="hero-search-card fade-in">
+      <h3 data-i18n="findYourScheme">Find Your Scheme</h3>
+      <p data-i18n="searchDesc">Search 3,400+ government schemes by your eligibility</p>
+      <div class="search-fields">
+        <div class="search-field">
+          <label data-i18n="department">Department</label>
+          <select id="searchDept" onchange="heroSearch()">
+            <option value="">All Departments</option>
+            <option value="agriculture">Agriculture</option>
+            <option value="education">Education</option>
+            <option value="health">Health</option>
+            <option value="women">Women & Child</option>
+            <option value="housing">Housing</option>
+            <option value="social">Social Welfare</option>
+            <option value="labour">Labour & Skills</option>
+          </select>
+        </div>
+        <div class="search-row">
+          <div class="search-field">
+            <label data-i18n="levelLabel">Level</label>
+            <select id="searchLevel">
+              <option value="" data-i18n="anyLevel">Any Level</option>
+              <option value="Central">Central</option>
+              <option value="State">State</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label data-i18n="category">Category</label>
+            <select id="searchCategory">
+              <option value="" data-i18n="any">Any</option>
+              <option value="farmer" data-i18n="catFarmer">Farmer</option>
+              <option value="student" data-i18n="catStudent">Student</option>
+              <option value="women" data-i18n="catWomen">Women</option>
+              <option value="bpl" data-i18n="catBpl">BPL Family</option>
+              <option value="disability" data-i18n="catDisabled">Differently Abled</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label data-i18n="searchKeywordLabel">Search by Name/Keyword</label>
+          <input type="text" id="searchKeyword" oninput="heroSearch()" placeholder="e.g., scholarship, housing, loan, pension..." data-i18n-placeholder="searchPlaceholder">
+        </div>
+        <button class="btn-search" onclick="heroSearch()" data-i18n="searchBtn">🔍 Search Schemes</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEMES SECTION -->
+<section id="schemes" style="background:var(--cream);">
+
+  <!-- AI SCHEME FINDER -->
+  <div style="margin:40px auto;max-width:700px;text-align:center;">
+    <h3>🧠 AI Scheme Finder</h3>
+    <div style="margin:40px auto;max-width:700px;text-align:center;">
+
+  <h3>🎤 Ask AI Assistant</h3>
+
+  <button onclick="startVoiceAssistant()" 
+  style="padding:14px 24px;background:#cc0000;color:white;border:none;border-radius:8px;font-weight:700;">
+  🎤 Ask by Voice
+  </button>
+
+  <p id="assistantStatus" style="margin-top:10px;color:#666;"></p>
+
+  </div>
+
+    <input 
+      id="aiQuery"
+      placeholder="Describe yourself (farmer, student, worker...)"
+      style="width:70%;padding:12px;border-radius:8px;border:1px solid #ccc;"
+    />
+
+    <button onclick="findSchemesAI()"
+      style="padding:12px 20px;background:#1a5c38;color:white;border:none;border-radius:8px;margin-left:10px;">
+      Find Schemes
+    </button>
+
+    <!-- AI RESULT BOX -->
+    <div id="aiResultBox" style="
+      display:none;
+      margin-top:20px;
+      padding:20px;
+      background:white;
+      border-radius:10px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.08);
+      max-width:700px;
+      margin-left:auto;
+      margin-right:auto;
+      text-align:left;
+    ">
+
+      <h4 style="margin-bottom:10px;">🤖 AI Recommendation</h4>
+
+      <p id="aiResult" style="line-height:1.6;"></p>
+
+    </div>
+
+  </div>
+
+  <!-- BROWSE SCHEMES -->
+  <div class="section-inner">
+
+    <div class="section-header fade-in">
+      <div class="section-badge" data-i18n="allSchemesBadge">📋 All Schemes</div>
+      <h2 data-i18n="browseByDept">Browse by Department</h2>
+      <p data-i18n="browseDesc">
+        3,400+ government welfare schemes — find, understand, and apply in your language
+      </p>
+    </div>
+
+    <div class="dept-tabs" id="deptTabs">
+      <button class="dept-tab active" onclick="filterByDept('all', this)" data-i18n="tabAll">🏛️ All</button>
+      <button class="dept-tab" onclick="filterByDept('agriculture', this)" data-i18n="tabAgri">🌾 Agriculture</button>
+      <button class="dept-tab" onclick="filterByDept('education', this)" data-i18n="tabEdu">🎓 Education</button>
+      <button class="dept-tab" onclick="filterByDept('health', this)" data-i18n="tabHealth">🏥 Health</button>
+      <button class="dept-tab" onclick="filterByDept('women', this)" data-i18n="tabWomen">👩 Women & Child</button>
+      <button class="dept-tab" onclick="filterByDept('housing', this)" data-i18n="tabHousing">🏠 Housing</button>
+      <button class="dept-tab" onclick="filterByDept('social', this)" data-i18n="tabSocial">🤝 Social Welfare</button>
+      <button class="dept-tab" onclick="filterByDept('labour', this)" data-i18n="tabLabour">👷 Labour & Skills</button>
+    </div>
+
+    <div class="schemes-count"
+      id="schemesCount"
+      style="text-align:center;margin-bottom:20px;font-size:14px;color:var(--muted);">
+    </div>
+
+    <div class="schemes-grid" id="schemesGrid">
+      <p style="text-align:center;color:#777;padding:40px;">
+        ⏳ Loading the government schemes...
+      </p>
+    </div>
+
+    <div class="pagination-bar" id="paginationBar">
+      <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreSchemes()">
+        Load More Schemes ↓
+      </button>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- STATUS TRACKER -->
+<section class="tracker-section" id="tracker">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-badge">📡 Real-Time Tracking</div>
+      <h2 style="color:white;">Track Your Application</h2>
+      <p style="color:rgba(255,255,255,0.6);">Enter your Application ID to see real-time processing updates</p>
+    </div>
+    <div class="tracker-card fade-in">
+      <div class="tracker-input-row">
+        <input type="text" class="tracker-input" id="appIdInput" placeholder="Enter Application ID (e.g., KAR-2025-AGRI-001234)" data-i18n-placeholder="appIdPlaceholder" />
+        <button class="btn-track" onclick="trackApplication()" data-i18n="trackNow">🔍 Track Now</button>
+      </div>
+      <div id="tracker-result">
+        <div class="progress-steps" id="progressSteps"></div>
+        <div id="tracker-detail" style="margin-top:28px;padding:20px;background:rgba(255,255,255,0.06);border-radius:12px;border:1px solid rgba(255,255,255,0.1);"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section class="guide-section" id="guide">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-badge">📖 First-Time Applicant</div>
+      <h2>How to Apply — Step by Step</h2>
+      <p>A simple guide to help first-time applicants navigate the process</p>
+    </div>
+    <div class="guide-steps">
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">1</div>
+        <h3>Find Your Scheme</h3>
+        <p>Use the search tool or department tabs to find schemes matching your eligibility. Search in any language using voice or text.</p>
+      </div>
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">2</div>
+        <h3>Get AI Explanation</h3>
+        <p>Click "AI Explain" in any scheme to get a simple explanation in your chosen language — English, Kannada, Hindi, Tamil, Telugu, or Malayalam.</p>
+      </div>
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">3</div>
+        <h3>Listen in Your Language</h3>
+        <p>Use the "Read Aloud" button in each scheme to hear the scheme details spoken in your selected language using built-in text-to-speech.</p>
+      </div>
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">4</div>
+        <h3>Check Eligibility</h3>
+        <p>Read eligibility criteria, required documents, and income limits. Make sure you qualify before proceeding with the application.</p>
+      </div>
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">5</div>
+        <h3>Download Form</h3>
+        <p>Download the official application form from the scheme details page. Forms are available in Kannada and English.</p>
+      </div>
+      <div class="guide-step fade-in">
+        <div class="guide-step-num">6</div>
+        <h3>Submit & Track</h3>
+        <p>Submit at your nearest district office or Seva Sindhu center. Use your Application ID to track status in real-time on this portal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISTRICT MAP -->
+<section class="map-section" id="map">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-badge">🗺️ District Offices</div>
+      <h2>Find Your Nearest Office</h2>
+      <p>Interactive map of district government offices with contact details</p>
+    </div>
+    <div class="map-container fade-in">
+      <div class="district-list">
+        <div class="district-search">
+          <input type="text" placeholder="🔍 Search district..." id="districtSearch" oninput="filterDistricts()">
+        </div>
+        <div class="district-scroll" id="districtList"></div>
+      </div>
+      <div class="map-display">
+        <div class="map-visual">
+          <svg viewBox="0 0 500 520" width="100%" height="100%" style="position:absolute;top:0;left:0;">
+            <path d="M120,60 L160,45 L220,50 L280,40 L340,55 L380,80 L400,120 L420,160 L430,200 L420,240 L410,280 L390,320 L370,360 L340,400 L300,430 L260,450 L230,460 L200,450 L170,430 L140,400 L120,370 L100,340 L85,300 L80,260 L75,220 L80,180 L90,140 L100,100 Z" fill="#d4edda" stroke="#2E8B57" stroke-width="2.5" opacity="0.8"/>
+            <path d="M150,150 L250,140 L350,160 L380,200 L350,250 L250,270 L150,250 L110,200 Z" fill="none" stroke="#2E8B57" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.4"/>
+            <path d="M160,250 L280,240 L370,270 L360,340 L280,370 L170,360 L120,320 L130,270 Z" fill="none" stroke="#2E8B57" stroke-width="0.5" stroke-dasharray="4,4" opacity="0.4"/>
+          </svg>
+          <div class="map-pin" style="left:42%;top:32%;" onclick="showOffice('Bengaluru Urban')" title="Bengaluru"><div class="pin-icon"></div></div>
+          <div class="map-pin" style="left:32%;top:22%;" onclick="showOffice('Tumkur')" title="Tumkur"><div class="pin-icon" style="background:var(--forest);"></div></div>
+          <div class="map-pin" style="left:55%;top:18%;" onclick="showOffice('Kolar')" title="Kolar"><div class="pin-icon" style="background:var(--saffron);"></div></div>
+          <div class="map-pin" style="left:25%;top:45%;" onclick="showOffice('Mysuru')" title="Mysuru"><div class="pin-icon" style="background:var(--deep-red);"></div></div>
+          <div class="map-pin" style="left:28%;top:15%;" onclick="showOffice('Davangere')" title="Davangere"><div class="pin-icon" style="background:var(--gold);"></div></div>
+          <div class="map-pin" style="left:18%;top:20%;" onclick="showOffice('Shivamogga')" title="Shivamogga"><div class="pin-icon" style="background:#9B59B6;"></div></div>
+          <div class="map-pin" style="left:20%;top:35%;" onclick="showOffice('Mangaluru')" title="Mangaluru"><div class="pin-icon" style="background:#3498DB;"></div></div>
+          <div class="map-pin" style="left:38%;top:55%;" onclick="showOffice('Chamarajanagar')" title="Chamarajanagar"><div class="pin-icon" style="background:#E67E22;"></div></div>
+          <div class="map-pin" style="left:60%;top:42%;" onclick="showOffice('Kalaburagi')" title="Kalaburagi"><div class="pin-icon" style="background:#1ABC9C;"></div></div>
+          <div class="map-pin" style="left:50%;top:28%;" onclick="showOffice('Chikkaballapur')" title="Chikkaballapur"><div class="pin-icon" style="background:#E74C3C;"></div></div>
+          <div style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.95);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--charcoal);box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-weight:700;margin-bottom:6px;color:var(--forest);">🗺️ Karnataka Districts</div>
+            <div style="color:var(--muted);">Click pins to view office details</div>
+          </div>
+          <div class="office-detail-card" id="officeDetail" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUCCESS STORIES -->
+<section class="stories-section" id="stories">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-badge">💚 Success Stories</div>
+      <h2>Voices from the Community</h2>
+      <p>Real stories from citizens whose lives were transformed by government schemes</p>
+    </div>
+    <div class="stories-grid" id="storiesGrid"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>Bharat AI Scheme Navigator</h3>
+      <p>India's unified government schemes portal with 3,400+ welfare programs. Multilingual support in 6 languages with AI-powered explanations and text-to-speech.</p>
+      <div style="margin-top:16px;font-size:12px;color:rgba(255,255,255,0.4);">Helpline: <strong style="color:var(--gold);">1800-2250-3255</strong> (Toll Free)</div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="#schemes">All Schemes</a>
+      <a href="#tracker">Track Application</a>
+      <a href="#guide" data-i18n="navGuide">Apply Guide</a>
+      <a href="#map" data-i18n="navDistrict">District Offices</a>
+    </div>
+    <div class="footer-col">
+      <h4>Departments</h4>
+      <a href="#" onclick="filterByDeptLink('agriculture')">Agriculture</a>
+      <a href="#" onclick="filterByDeptLink('education')">Education</a>
+      <a href="#" onclick="filterByDeptLink('health')">Health</a>
+      <a href="#" onclick="filterByDeptLink('women')">Women & Child</a>
+      <a href="#" onclick="filterByDeptLink('social')">Social Welfare</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">FAQs</a>
+      <a href="#">Grievance Portal</a>
+      <a href="#">Contact Us</a>
+      <a href="#">RTI Information</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Government of India. All Rights Reserved.</span>
+    <span>Designed & Developed by Team Nano(AIFORBHARAT) | Nano</span>
+  </div>
+</footer>
+
+<!-- TTS BAR -->
+<div class="tts-bar" id="ttsBar">
+  <div class="tts-equalizer">
+    <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+  </div>
+  <span id="ttsText" style="flex:1;">Reading page content...</span>
+  <button class="tts-close" onclick="stopTTS()">✕</button>
+</div>
+
+<!-- SCHEME MODAL -->
+<div class="modal-overlay" id="schemeModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- LANG MODAL -->
+<div class="modal-overlay" id="langModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLangModal()">✕</button>
+    <h2>Choose Language / ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ</h2>
+    <p style="font-size:14px;color:var(--muted);margin-top:8px;">Select your preferred language for the portal and text-to-speech</p>
+    <div class="lang-grid" id="langGrid"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px;text-align:center;">🔊 Text-to-speech and AI explanations available in all 6 languages</p>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification"></div>
+
+<script>
+const API_BASE = "https://wa94rx4vj3.execute-api.us-east-1.amazonaws.com";
+/*
+When deploying to AWS change to:
+
+const API_BASE = "https://your-api-id.execute-api.us-east-1.amazonaws.com"
+*/
+
+
+/* ================================
+   LOAD SCHEMES FROM BACKEND
+================================ */
+function getTags(s) {
+
+  if (!s.tags) return [];
+
+  if (Array.isArray(s.tags)) return s.tags;
+
+  if (typeof s.tags === "string") return s.tags.split(",");
+
+  return [];
+
+}
+
+let ALL_SCHEMES = [];
+
+function loadSchemesFromCSV() {
+
+  Papa.parse("./updated_data.csv", {
+
+    download: true,
+    header: true,
+
+    complete: function(results) {
+
+      ALL_SCHEMES = results.data.map((row,i)=>({
+
+        id: i + 1,
+
+        name: row.scheme_name || "",
+
+        slug: row.slug || "",
+
+        desc: row.details || "",
+
+        benefit: row.benefit || "",
+
+        eligDesc: row.eligibility || "",
+
+        appSteps: row.application || "",
+
+        docs: row.documents || "",
+
+        level: row.level || "",
+
+        deptLabel: row.schemeCategory || "General",
+
+        tags: row.tags ? row.tags.split(",") : []
+
+      }));
+
+      console.log("Schemes loaded:", ALL_SCHEMES.length);
+
+      renderSchemes(ALL_SCHEMES,1);
+
+    }
+
+  });
+
+}
+
+document.addEventListener("DOMContentLoaded", loadSchemesFromCSV);
+// =================== CONFIG ===================
+const PAGE_SIZE = 48;
+let currentPage = 1;
+let currentDept = 'all';
+let filteredSchemes = [...ALL_SCHEMES];
+let currentLang = 'en';
+let isTTSActive = false;
+let isListening = false;
+let speechSynth = window.speechSynthesis;
+let recognition = null;
+let currentModalSpeaking = false;
+
+const stories = [
+  { name: "Kamala Devi", location: "Raichur District", scheme: "Gruha Lakshmi Scheme", avatar: "👩‍🌾", quote: "Before this scheme, I struggled to feed my three children. The ₹2,000 each month has allowed me to ensure they never sleep hungry and my eldest daughter is now in college.", color: "#E91E63" },
+  { name: "Raju Gowda", location: "Hassan District", scheme: "Krishi Bhagya", avatar: "👨‍🌾", quote: "The micro-irrigation equipment from Krishi Bhagya transformed my 2-acre farm. My tomato yield doubled, and I'm now earning three times what I made before.", color: "#4CAF50" },
+  { name: "Meenakshi B.", location: "Belagavi", scheme: "Vidya Samarthya Scholarship", avatar: "👩‍🎓", quote: "As a first-generation college student from a BPL family, this scholarship covered my hostel fees and books. I just completed my engineering degree.", color: "#2196F3" },
+  { name: "Narasimha Rao", location: "Dharwad District", scheme: "Arogya Bhagya", avatar: "👨", quote: "My wife needed a bypass surgery costing ₹4 lakh. Arogya Bhagya covered the entire cost at Dharwad Medical College. Without it, we would have lost everything.", color: "#F44336" },
+  { name: "Fatima Begum", location: "Bidar District", scheme: "Mahila Udyoga Nidhi", avatar: "👩‍💼", quote: "With the ₹3 lakh loan, I started my tailoring unit with 5 machines. Now I employ 8 women from my village and we're all supporting our families.", color: "#E91E63" },
+  { name: "Krishnappa", location: "Tumkur District", scheme: "Ashraya Housing Scheme", avatar: "👨‍👩‍👧", quote: "For 15 years my family of four lived in a thatched hut. Today we have a pucca house with a proper roof and toilet. My children study with pride now.", color: "#FF9800" },
+];
+
+const districts = [
+  { name: "Bengaluru Urban", offices: 12, address: "Dr. B.R. Ambedkar Veedhi, Bengaluru 560001", phone: "080-22251666", hours: "Mon-Sat 10am-5pm" },
+  { name: "Mysuru", offices: 8, address: "Sayyaji Rao Road, Mysuru 570001", phone: "0821-2422150", hours: "Mon-Sat 10am-5pm" },
+  { name: "Mangaluru", offices: 7, address: "DC Office Complex, Mangaluru 575001", phone: "0824-2220501", hours: "Mon-Fri 10am-5pm" },
+  { name: "Belagavi", offices: 9, address: "Sardar Paatel Road, Belagavi 590001", phone: "0831-2403300", hours: "Mon-Sat 10am-5pm" },
+  { name: "Kalaburagi", offices: 6, address: "DC Office, Kalaburagi 585101", phone: "08472-263600", hours: "Mon-Sat 10am-5pm" },
+  { name: "Davangere", offices: 5, address: "Bada Bazaar, Davangere 577001", phone: "08192-230510", hours: "Mon-Fri 10am-5pm" },
+  { name: "Shivamogga", offices: 6, address: "KHB Colony, Shivamogga 577201", phone: "08182-228501", hours: "Mon-Sat 10am-5pm" },
+  { name: "Tumkur", offices: 7, address: "B.H. Road, Tumkur 572101", phone: "0816-2277207", hours: "Mon-Sat 10am-5pm" },
+  { name: "Kolar", offices: 4, address: "Civil Station, Kolar 563101", phone: "08152-222220", hours: "Mon-Fri 10am-5pm" },
+  { name: "Chikkaballapur", offices: 4, address: "MG Road, Chikkaballapur 562101", phone: "08156-272100", hours: "Mon-Sat 10am-5pm" },
+  { name: "Chamarajanagar", offices: 3, address: "Station Road, Chamarajanagar 571313", phone: "08226-223700", hours: "Mon-Fri 10am-5pm" },
+  { name: "Hassan", offices: 5, address: "BM Road, Hassan 573201", phone: "08172-268026", hours: "Mon-Sat 10am-5pm" },
+  { name: "Mandya", offices: 5, address: "MCC C Block, Mandya 571401", phone: "08232-222800", hours: "Mon-Sat 10am-5pm" },
+  { name: "Ramanagara", offices: 4, address: "BH Road, Ramanagara 562159", phone: "08027-274302", hours: "Mon-Fri 10am-5pm" },
+  { name: "Chitradurga", offices: 5, address: "DC Office, Chitradurga 577501", phone: "08194-222227", hours: "Mon-Sat 10am-5pm" },
+  { name: "Raichur", offices: 5, address: "Station Road, Raichur 584101", phone: "08532-220001", hours: "Mon-Sat 10am-5pm" },
+  { name: "Dharwad", offices: 6, address: "Dharwad DC Office, 580001", phone: "0836-2447700", hours: "Mon-Sat 10am-5pm" },
+  { name: "Bidar", offices: 4, address: "Bidar DC Office, 585401", phone: "08482-225001", hours: "Mon-Fri 10am-5pm" },
+];
+
+const languages = [
+  { code: "en", native: "English", name: "English", voice: "en-IN" },
+  { code: "kn", native: "ಕನ್ನಡ", name: "Kannada", voice: "kn-IN" },
+  { code: "hi", native: "हिन्दी", name: "Hindi", voice: "hi-IN" },
+  { code: "ta", native: "தமிழ்", name: "Tamil", voice: "ta-IN" },
+  { code: "te", native: "తెలుగు", name: "Telugu", voice: "te-IN" },
+  { code: "ml", native: "മലയാളം", name: "Malayalam", voice: "ml-IN" },
+  { code: "ur", native: "اردو", name: "Urdu", voice: "ur-IN" },
+  { code: "mr", native: "मराठी", name: "Marathi", voice: "mr-IN" },
+  { code: "bn", native: "বাংলা", name: "Bengali", voice: "bn-IN" },
+];
+
+// =================== RENDER SCHEMES ===================
+function renderSchemes(list = ALL_SCHEMES, page = 1) {
+
+  const grid = document.getElementById('schemesGrid');
+
+  const start = 0;
+  const end = page * PAGE_SIZE;
+
+  const visible = (list || []).slice(start, end);
+  
+  if (!visible.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted);font-size:15px;">No schemes found. Try adjusting your filters.</div>';
+    document.getElementById('paginationBar').style.display = 'none';
+    document.getElementById('schemesCount').textContent = '0 schemes found';
+    return;
+  }
+  
+  grid.innerHTML = visible.map(s => `
+    <div class="scheme-card fade-in" onclick="openScheme(${s.id})">
+      ${s.new ? '<span class="new-badge">NEW</span>' : ''}
+      <div class="scheme-card-header">
+        <div class="scheme-icon" style="background:${s.color}20;">${s.icon || "📜"}</div>
+        <div class="scheme-meta">
+          <h3>${escHtml(s.name)}</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;">
+            <span class="scheme-dept" style="background:${s.color}18;color:${s.color};">${s.deptLabel}</span>
+            ${s.level ? `<span class="level-tag">${s.level}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="scheme-card-body">
+        <p>
+        ${escHtml((s.desc || "").substring(0,160))}
+        ${(s.desc || "").length>160?'...':''}
+        </p>
+        <div class="eligibility-tags">
+          ${s.tags.slice(0,3).map(t=>`<span class="tag">${escHtml(t)}</span>`).join('')}
+        </div>
+        <div style="font-size:13px;font-weight:700;color:${s.color};">💰 ${escHtml(s.benefit.substring(0,80))}${s.benefit.length>80?'...':''}</div>
+      </div>
+      <div class="scheme-card-footer">
+        <button class="btn-sm btn-sm-outline" onclick="event.stopPropagation();speakSchemeCard(${s.id})" data-i18n="listenBtn" id="ttsBtn">🔊 Listen</button>
+        <button class="btn-sm btn-sm-primary" onclick="event.stopPropagation();openScheme(${s.id})">View Details →</button>
+      </div>
+    </div>
+  `).join('');
+  
+  // Update count
+  document.getElementById('schemesCount').textContent = `Showing ${visible.length} of ${list.length} schemes`;
+  
+  // Show/hide load more
+  const pbar = document.getElementById('paginationBar');
+  if (end >= list.length) {
+    pbar.style.display = 'none';
+  } else {
+    pbar.style.display = 'flex';
+    document.getElementById('loadMoreBtn').textContent = `Load More Schemes (${list.length - end} remaining) ↓`;
+  }
+  
+  observeFadeIns();
+}
+
+function loadMoreSchemes() {
+  currentPage++;
+  renderSchemes(filteredSchemes, currentPage);
+}
+async function handleAIExplain(name, description) {
+
+  showNotification("Generating AI explanation...")
+
+  const explanation = await aiExplain(name, description)
+
+  alert(explanation)
+
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =================== FILTER ===================
+function filterByDept(dept, btn) {
+
+  document.querySelectorAll('.dept-tab')
+    .forEach(b => b.classList.remove('active'));
+
+  if (btn) btn.classList.add('active');
+
+  let filtered;
+
+  if (dept === "all") {
+
+    filtered = ALL_SCHEMES;
+
+  } else {
+
+    filtered = ALL_SCHEMES.filter(s => {
+
+      const tags = Array.isArray(s.tags)
+      ? s.tags.join(" ").toLowerCase()
+      : (s.tags || "").toLowerCase();
+      const category = (s.schemeCategory || "").toLowerCase();
+
+      return tags.includes(dept) || category.includes(dept);
+
+    });
+
+  }
+
+  console.log("Dept filter:", dept, filtered.length);
+
+  renderSchemes(filtered, 1);
+
+}
+function filterByDeptLink(dept) {
+  currentDept = dept;
+  currentPage = 1;
+  document.querySelectorAll('.dept-tab').forEach(t => {
+    if (t.getAttribute('onclick') && t.getAttribute('onclick').includes(`'${dept}'`)) t.classList.add('active');
+    else t.classList.remove('active');
+  });
+  applyFilters();
+  document.getElementById('schemes').scrollIntoView({ behavior: 'smooth' });
+}
+
+function filterSchemes() {
+  currentPage = 1;
+  const dept = document.getElementById('searchDept').value;
+  if (dept) {
+    currentDept = dept;
+    document.querySelectorAll('.dept-tab').forEach(t => {
+      if (t.getAttribute('onclick') && t.getAttribute('onclick').includes(`'${dept}'`)) t.classList.add('active');
+      else t.classList.remove('active');
+    });
+  }
+  applyFilters();
+  document.getElementById('schemes').scrollIntoView({ behavior: 'smooth' });
+}
+
+function applyFilters() {
+  const dept = document.getElementById('searchDept').value || currentDept;
+  const level = document.getElementById('searchLevel').value;
+  const kw = document.getElementById('searchKeyword').value.toLowerCase().trim();
+  const cat = document.getElementById('searchCategory').value.toLowerCase();
+  
+  
+  renderSchemes(filteredSchemes, currentPage);
+}
+
+async function findSchemesAI() {
+
+  const query = document.getElementById("aiQuery").value.trim();
+
+  if(!query){
+    showNotification("Please describe yourself first ⚠️");
+    return;
+  }
+
+  const resultBox = document.getElementById("aiResultBox");
+  const resultText = document.getElementById("aiResult");
+
+  resultBox.style.display = "block";
+  resultText.innerText = "AI analysing your request...";
+
+  try{
+
+    const response = await fetch(`${API_BASE}/ai/explain`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        scheme: "Government schemes",
+        description: "User profile: " + query + ". Suggest the best welfare scheme categories.",
+        language: languages.find(l => l.code === currentLang)?.name || "English"
+      })
+    });
+
+    const data = await response.json();
+
+    resultText.innerText = data.explanation;
+
+    /* -------- Simple scheme matching -------- */
+
+    const q = query.toLowerCase();
+
+    const recommended = ALL_SCHEMES.filter(s => {
+
+      const text = `
+        ${s.name || ""}
+        ${s.deptLabel || ""}
+        ${Array.isArray(s.tags) ? s.tags.join(" ") : s.tags || ""}
+      `.toLowerCase();
+
+      return text.includes(q);
+
+    });
+
+    if(recommended.length){
+
+      renderSchemes(recommended.slice(0,20),1);
+      showNotification(`${recommended.length} relevant schemes found ✓`);
+
+    }
+
+  }catch(err){
+
+    console.error(err);
+    resultText.innerText = "⚠️ AI search failed.";
+
+  }
+
+}
+
+function heroSearch() {
+
+  const dept = document.getElementById("searchDept").value.toLowerCase();
+  const level = document.getElementById("searchLevel").value.toLowerCase();
+  const category = document.getElementById("searchCategory").value.toLowerCase();
+  const keyword = document.getElementById("searchKeyword").value.toLowerCase();
+
+  const filtered = ALL_SCHEMES.filter(s => {
+
+  const nameText = (s.name || "").toLowerCase();
+  const descText = (s.desc || "").toLowerCase();
+  const benefitsText = (s.benefit || "").toLowerCase();
+  const eligibilityText = (s.eligDesc || "").toLowerCase();
+  const levelText = (s.level || "").toLowerCase();
+  const categoryText = (s.deptLabel || "").toLowerCase();
+  const tagText = Array.isArray(s.tags)
+    ? s.tags.join(" ").toLowerCase()
+    : (s.tags || "").toLowerCase();
+
+  const deptMatch = !dept || tagText.includes(dept);
+  const levelMatch = !level || levelText.includes(level);
+  const categoryMatch = !category || categoryText.includes(category);
+
+  const keywordMatch =
+    !keyword ||
+    nameText.includes(keyword) ||
+    descText.includes(keyword) ||
+    benefitsText.includes(keyword) ||
+    eligibilityText.includes(keyword);
+
+  return deptMatch && levelMatch && categoryMatch && keywordMatch;
+
+  });
+  console.log("Filtered schemes:", filtered.length);
+
+  renderSchemes(filtered, 1);
+
+  document.getElementById("schemes").scrollIntoView({
+    behavior: "smooth"
+  });
+
+}
+
+async function processAssistantQuery(query){
+
+  const resultBox = document.getElementById("aiResultBox");
+  const resultText = document.getElementById("aiResult");
+
+  resultBox.style.display = "block";
+  resultText.innerText = "🤖 AI is thinking...";
+
+  const response = await fetch(`${API_BASE}/ai/explain`,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      scheme:"Government schemes",
+      description:"User profile: "+query+
+      ". Suggest relevant welfare schemes."
+    })
+  });
+
+  const data = await response.json();
+
+  resultText.innerText = data.explanation;
+
+  speakText(data.explanation,"en-IN");
+
+  findRelevantSchemes(query);
+
+}
+
+async function startVoiceAssistant(){
+
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+    showNotification("Voice recognition not supported");
+    return;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SR();
+
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  document.getElementById("assistantStatus").innerText = "🎤 Listening...";
+
+  recognition.start();
+
+  recognition.onresult = async function(event){
+
+    const query = event.results[0][0].transcript;
+
+    document.getElementById("assistantStatus").innerText =
+      "You asked: " + query;
+
+    await processAssistantQuery(query);
+
+  };
+
+}
+
+function findRelevantSchemes(query){
+
+  const q = query.toLowerCase();
+
+  const matches = ALL_SCHEMES.filter(s=>{
+
+    const text = `
+      ${s.name}
+      ${s.desc}
+      ${s.tags}
+      ${s.deptLabel}
+    `.toLowerCase();
+
+    return text.includes(q);
+
+  });
+
+  if(matches.length){
+
+    renderSchemes(matches.slice(0,20),1);
+
+    showNotification(matches.length+" schemes found");
+
+  }
+
+}
+
+// =================== MODAL ===================
+function openScheme(index) {
+
+  const s = ALL_SCHEMES.find(x => x.id === index);
+  if (!s) return;
+
+  stopModalTTS();
+
+  const tags = (Array.isArray(s.tags) ? s.tags : (s.tags || "").split(","))
+    .map(t => `<span class="tag">${escHtml(String(t).trim())}</span>`)
+    .join("");
+
+  document.getElementById("modalContent").innerHTML = `
+
+    <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;">
+      <div style="width:56px;height:56px;border-radius:14px;background:#1a5c3820;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">📜</div>
+
+      <div style="flex:1;">
+        <h2 style="margin-bottom:6px;">${escHtml(s.name)}</h2>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${s.schemeCategory ? `<span class="modal-badge" style="background:#1a5c3818;color:#1a5c38;">${escHtml(s.schemeCategory)}</span>` : ""}
+          ${s.level ? `<span class="modal-badge" style="background:rgba(26,92,56,0.1);color:var(--forest);">${escHtml(s.level)}</span>` : ""}
+        </div>
+      </div>
+    </div>
+
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab(this,'tab-overview')">📋 Overview</button>
+      <button class="modal-tab" onclick="switchTab(this,'tab-eligibility')">✅ Eligibility</button>
+      <button class="modal-tab" onclick="switchTab(this,'tab-apply')">📝 How to Apply</button>
+      <button class="modal-tab" onclick="switchTab(this,'tab-docs')">📄 Documents</button>
+    </div>
+
+
+    <div id="tab-overview" class="tab-pane active">
+
+      <div class="modal-section-title">About This Scheme</div>
+      <p id="schemeDesc">${escHtml(s.desc || "No description available.")}</p>
+
+      <div class="modal-section-title">benefits / What You Get</div>
+      <p id="schemebenefits" style="color:${s.color || '#1a5c38'};font-size:16px;font-weight:700;">
+        💰 ${escHtml(s.benefit || "Not specified")}
+      </p>
+
+      <div class="modal-section-title">Tags</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${tags}
+      </div>
+
+    </div>
+
+
+    <div id="tab-eligibility" class="tab-pane">
+
+      <div class="modal-section-title">Eligibility Criteria</div>
+      <p id="schemeElig">${escHtml(s.eligDesc || "Eligibility details not available")}</p>
+
+    </div>
+
+
+    <div id="tab-apply" class="tab-pane">
+
+      <div class="modal-section-title">How to Apply</div>
+      <p id="schemeApply">${escHtml(s.appSteps || "Application process not available")}</p>
+
+    </div>
+
+
+    <div id="tab-docs" class="tab-pane">
+
+      <div class="modal-section-title">Required Documents</div>
+      <p id="schemeDocs">${escHtml(s.docs || "Required documents not specified")}</p>
+
+    </div>
+
+
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);">
+          🤖 AI Explanation
+        </div>
+      </div>
+
+      <button class="btn-ai-explain" id="aiExplainBtn" onclick="explainSchemeWithAI(${index})">
+        ✨ Explain this scheme in simple language
+      </button>
+
+      <div class="ai-explanation-box" id="aiExplanationBox">
+        <div class="ai-header">✨ AI Explanation</div>
+        <div id="aiLoading" style="display:none; text-align:center; padding:20px;">
+          <div class="spinner"></div>
+          <p>🤖 AI is thinking...</p>
+       </div>
+
+        <p id="aiExplanationText"></p>
+
+</div>
+        <button id="aiTtsBtn"
+          onclick="speakAIExplanation()"
+          style="margin-top:12px;background:var(--forest);color:white;border:none;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">
+          🔊 Read Aloud
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div class="modal-actions">
+
+      <button class="btn-tts-modal" id="modalTtsBtn" onclick="toggleModalTTS(${index})">
+        🔊 Read Aloud
+      </button>
+
+      <button class="btn-download" onclick="downloadForm(${index})">
+        ⬇ Download Form
+      </button>
+
+      <button class="btn-apply"
+        onclick="showNotification('Application link will open in Seva Sindhu portal ✓')">
+        Apply Online →
+      </button>
+
+    </div>
+
+  `;
+
+  translateSchemeContent(s);
+
+  document.getElementById("schemeModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+
+}
+
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function closeModal() {
+  stopModalTTS();
+  document.getElementById('schemeModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// =================== AI EXPLAIN ===================
+
+
+function speakAIExplanation(){
+
+  const textEl = document.getElementById("aiExplanationText");
+  if(!textEl) return;
+
+  const text = textEl.innerText;
+  if(!text) return;
+
+  const langObj = languages.find(l => l.code === currentLang);
+  const voice = langObj?.voice || "en-IN";
+
+  speakText(text, voice);
+
+}
+
+// =================== MODAL TTS ===================
+function toggleModalTTS(id) {
+  const s = ALL_SCHEMES.find(x => x.id === id);
+  if (!s) return;
+  const btn = document.getElementById('modalTtsBtn');
+  
+  if (currentModalSpeaking) {
+    stopModalTTS();
+    return;
+  }
+  
+  const langObj = languages.find(l => l.code === currentLang);
+  const voiceCode = langObj?.voice || 'en-IN';
+  
+  // Build text to speak
+  const text = `${s.name}. ${s.deptLabel} scheme. benefitss: ${s.benefit}. ${s.desc}. Eligibility: ${s.eligDesc || 'As per scheme guidelines.'}`;
+  
+  currentModalSpeaking = true;
+  btn.classList.add('speaking');
+  btn.innerHTML = '⏹ Stop Reading';
+  
+  speakText(text, voiceCode, () => {
+    currentModalSpeaking = false;
+    if (btn) { btn.classList.remove('speaking'); btn.innerHTML = '🔊 Read Aloud'; }
+  });
+}
+async function translateText(text){
+
+  if(!text) return "";
+
+  if(currentLang === "en") return text;
+
+  const langName = languages.find(l => l.code === currentLang)?.name || "English";
+
+  try{
+
+    const response = await fetch(API_BASE + "/ai/translate", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        text:text,
+        language:langName
+      })
+    });
+
+    const data = await response.json();
+
+    return data.translation || text;
+
+  }catch(err){
+
+    console.error("Translation error",err);
+    return text;
+
+  }
+
+}
+async function translateSchemeContent(s){
+
+  if(currentLang === "en"){
+
+    if(document.getElementById("schemeDesc"))
+      document.getElementById("schemeDesc").innerText = s.desc || "";
+    if(document.getElementById("schemebenefits"))
+      document.getElementById("schemebenefits").innerText = s.benefit || "";
+
+    if(document.getElementById("schemeElig"))
+      document.getElementById("schemeElig").innerText = s.eligDesc || "";
+
+    if(document.getElementById("schemeApply"))
+      document.getElementById("schemeApply").innerText = s.appSteps || "";
+
+    if(document.getElementById("schemeDocs"))
+      document.getElementById("schemeDocs").innerText = s.docs || "";
+
+    return;
+  }
+
+  const desc = await translateText(s.desc || "");
+  const benefits = await translateText(s.benefit || "");
+  const elig = await translateText(s.eligDesc || "");
+  const apply = await translateText(s.appSteps || "");
+  const docs = await translateText(s.docs || "");
+
+  if(document.getElementById("schemeDesc"))
+    document.getElementById("schemeDesc").innerText = desc;
+
+  if(document.getElementById("schemebenefits"))
+    document.getElementById("schemebenefits").innerText = benefits;
+
+  if(document.getElementById("schemeElig"))
+    document.getElementById("schemeElig").innerText = elig;
+
+  if(document.getElementById("schemeApply"))
+    document.getElementById("schemeApply").innerText = apply;
+
+  if(document.getElementById("schemeDocs"))
+    document.getElementById("schemeDocs").innerText = docs;
+}
+function stopModalTTS() {
+  speechSynth?.cancel();
+  currentModalSpeaking = false;
+  const btn = document.getElementById('modalTtsBtn');
+  if (btn) { btn.classList.remove('speaking'); btn.innerHTML = '🔊 Read Aloud'; }
+}
+
+// =================== CARD TTS ===================
+function speakSchemeCard(id) {
+  const s = ALL_SCHEMES.find(x => x.id === id);
+  if (!s) return;
+  const langObj = languages.find(l => l.code === currentLang);
+  const text = `${s.name}. ${s.deptLabel} scheme. benefits: ${s.benefit}.`;
+  speakText(text, langObj?.voice || 'en-IN');
+}
+
+// =================== TTS ENGINE ===================
+function speakText(text, langCode, onEndCb) {
+
+  if (!speechSynth) {
+    showNotification('Text-to-speech not supported in this browser');
+    return;
+  }
+
+  speechSynth.cancel();
+
+  const utt = new SpeechSynthesisUtterance(text);
+
+  const langMap = {
+    en: "en-IN",
+    hi: "hi-IN",
+    kn: "kn-IN",
+    ta: "ta-IN",
+    te: "te-IN",
+    ml: "ml-IN"
+  };
+
+  const voiceLang = langCode || langMap[currentLang] || "en-IN";
+
+  const voices = speechSynthesis.getVoices();
+
+  const selectedVoice = voices.find(v =>
+    v.lang.toLowerCase().includes(voiceLang.toLowerCase())
+  );
+
+  if (selectedVoice) {
+    utt.voice = selectedVoice;
+  } else {
+    utt.lang = voiceLang;
+  }
+  utt.rate = 0.9;
+  utt.pitch = 1;
+
+  utt.onstart = () => {
+    isTTSActive = true;
+
+    document.getElementById('ttsBar').classList.add('active');
+
+    document.getElementById('ttsText').textContent =
+      text.substring(0, 70) + "...";
+
+    document.getElementById('ttsBtn').textContent = "⏹ Stop";
+  };
+
+  utt.onend = utt.onerror = () => {
+
+    isTTSActive = false;
+
+    document.getElementById('ttsBar').classList.remove('active');
+
+    document.getElementById('ttsBtn').innerHTML = "🔊 Listen";
+
+    if (onEndCb) onEndCb();
+
+  };
+
+  speechSynth.speak(utt);
+}
+function filterSchemes() {
+
+  const dept = document.getElementById("searchDept").value.toLowerCase();
+  const level = document.getElementById("searchLevel").value.toLowerCase();
+  const category = document.getElementById("searchCategory").value.toLowerCase();
+  const keyword = document.getElementById("searchKeyword").value.toLowerCase();
+
+  const filtered = ALL_SCHEMES.filter(s => {
+
+    const deptMatch =
+      !dept || (s.dept && s.dept.toLowerCase().includes(dept));
+
+    const levelMatch =
+      !level || (s.level && s.level.toLowerCase().includes(level));
+
+    const categoryMatch =
+      !category || (s.tags && s.tags.join(" ").toLowerCase().includes(category));
+
+    const keywordMatch =
+      !keyword ||
+      (s.name && s.name.toLowerCase().includes(keyword)) ||
+      (s.desc && s.desc.toLowerCase().includes(keyword));
+
+    return deptMatch && levelMatch && categoryMatch && keywordMatch;
+
+  });
+
+  renderSchemes(filtered, 1);
+
+  document.getElementById("schemes").scrollIntoView({
+    behavior: "smooth"
+  });
+
+}
+function toggleTTS() {
+  if (isTTSActive) { stopTTS(); return; }
+  const langObj = languages.find(l => l.code === currentLang);
+  const text = `Welcome to Seva Sindhu, Karnataka Government Schemes Portal. Here you can find and apply for over 1100 government welfare schemes. Browse by department, get AI explanations in your language, and track your application status in real time.`;
+  speakText(text, langObj?.voice || 'en-IN');
+}
+
+function stopTTS() {
+  speechSynth?.cancel();
+  isTTSActive = false;
+  document.getElementById('ttsBar').classList.remove('active');
+  document.getElementById('ttsBtn').innerHTML = '🔊 Listen';
+}
+
+// =================== STT ===================
+function toggleSpeechInput() {
+  if (isListening) { stopListening(); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showNotification('Speech recognition not supported. Please use Chrome ⚠️'); return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  const langObj = languages.find(l => l.code === currentLang);
+  recognition.lang = langObj?.voice || 'en-IN';
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    isListening = true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('micBtn').innerHTML = '🔴 Listening...';
+    showNotification('Listening... Speak your search query');
+  };
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('searchKeyword').value = transcript;
+    heroSearch();
+    showNotification(`Voice search: "${transcript}"`);
+    stopListening();
+  };
+  recognition.onerror = recognition.onend = stopListening;
+  recognition.start();
+}
+
+function stopListening() {
+  isListening = false;
+  if (recognition) recognition.stop();
+  document.getElementById('micBtn').classList.remove('listening');
+  document.getElementById('micBtn').innerHTML = '🎤 Speak';
+}
+
+// =================== LANGUAGE ===================
+function setLang(lang, btn) {
+
+  currentLang = lang;
+
+  document.querySelectorAll('.lang-btn')
+    .forEach(b => b.classList.remove('active'));
+
+  if (btn) btn.classList.add('active');
+
+  const langObj = languages.find(l => l.code === lang);
+
+  applyTranslations();   // UI text
+
+  renderSchemes(filteredSchemes, currentPage); // re-render schemes
+
+  showNotification(`Language: ${langObj?.name} ${langObj?.native} ✓`);
+
+  if (isTTSActive) stopTTS();
+
+}
+
+function openLangModal() {
+  renderLangGrid();
+  document.getElementById('langModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+async function translateSchemes() {
+
+  if (currentLang === "en") {
+    renderSchemes(filteredSchemes, currentPage);
+    return;
+  }
+
+  const langName = languages.find(l => l.code === currentLang)?.name;
+
+  const translated = await Promise.all(
+    filteredSchemes.map(async (s) => {
+
+      const res = await fetch(API_BASE + "/api/ai/translate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: s.desc || s.details,
+          language: langName
+        })
+      });
+
+      const data = await res.json();
+
+      return {
+        ...s,
+        desc: data.translation
+      };
+
+    })
+  );
+
+  renderSchemes(translated, currentPage);
+
+}
+
+function closeLangModal() {
+  document.getElementById('langModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function selectLang(code) {
+  currentLang = code;
+  closeLangModal();
+  const langObj = languages.find(l => l.code === code);
+  applyTranslations();
+  renderSchemes(filteredSchemes, currentPage);
+  showNotification(`Language: ${langObj?.name} ✓`);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  if (isTTSActive) stopTTS();
+}
+
+function renderLangGrid() {
+  const grid = document.getElementById('langGrid');
+  grid.innerHTML = languages.map(l => `
+    <div class="lang-option ${l.code===currentLang?'selected':''}" onclick="selectLang('${l.code}')">
+      <span class="lang-native">${l.native}</span>
+      <span class="lang-name">${l.name}</span>
+    </div>
+  `).join('');
+}
+
+// =================== TRACKER ===================
+const sampleStatuses = {
+  'KAR-2025-AGRI-001234': { name: 'Krishi Bhagya Scheme', step: 3, steps: ['Submitted','Received','Under Review','Approved','Disbursed'], detail: 'Your application is currently under review at the District Agricultural Officer, Tumkur. Expected decision by March 15, 2026.' },
+  'KAR-2025-EDU-008892': { name: 'Vidya Samarthya Scholarship', step: 4, steps: ['Submitted','Received','Under Review','Approved','Disbursed'], detail: 'Congratulations! Your scholarship has been approved. Amount of ₹24,000 will be credited to your bank account within 7 working days.' },
+  'KAR-2025-HLTH-00455': { name: 'Arogya Bhagya', step: 2, steps: ['Submitted','Received','Verification','Card Issued','Active'], detail: 'Your documents have been received and are being verified by the PHC officer. Please visit your nearest Health Centre with original Aadhaar.' },
+  'KAR-2026-WCD-11204': { name: 'Gruha Lakshmi Scheme', step: 5, steps: ['Submitted','Received','Verified','Approved','Active'], detail: 'Active! Your monthly transfer of ₹2,000 is scheduled for the 5th of every month. Last credit: Feb 5, 2026.' },
+};
+
+async function trackApplication() {
+
+  const id = document.getElementById('appIdInput').value.trim().toUpperCase();
+
+  const resultDiv = document.getElementById('tracker-result');
+  const stepsDiv = document.getElementById('progressSteps');
+  const detailDiv = document.getElementById('tracker-detail');
+
+  if (!id) {
+    showNotification('Please enter an Application ID ⚠️');
+    return;
+  }
+
+  try {
+
+    const response = await fetch(`${API_BASE}/api/applications/${id}`);
+    const data = await response.json();
+
+    if (!data) {
+      showNotification('Application not found ⚠️');
+      return;
+    }
+
+    stepsDiv.innerHTML = data.steps.map((s, i) => {
+
+      const isDone = i < data.step;
+      const isActive = i === data.step - 1;
+
+      return `
+      <div class="progress-step ${isDone?'done':''}" style="flex:1;text-align:center;">
+        <div class="step-circle ${isDone?'done':''} ${isActive?'active':''}">
+          ${isDone && !isActive ? '✓' : i+1}
+        </div>
+        <div class="step-label ${isActive?'active-label':''}">${s}</div>
+      </div>
+      ${i < data.steps.length-1 ?
+        `<div style="height:2px;flex:1;background:${isDone?'var(--forest-light)':'rgba(255,255,255,0.1)'};margin-top:22px;"></div>`
+        : ''
+      }
+      `;
+
+    }).join('');
+
+    detailDiv.innerHTML = `
+      <p style="color:rgba(255,255,255,0.5);font-size:11px;margin-bottom:6px;font-weight:700;letter-spacing:1px;">SCHEME</p>
+      <p style="color:white;font-size:16px;font-weight:700;margin-bottom:16px;">${data.name}</p>
+
+      <p style="color:rgba(255,255,255,0.5);font-size:11px;margin-bottom:6px;font-weight:700;letter-spacing:1px;">STATUS UPDATE</p>
+
+      <p style="color:rgba(255,255,255,0.8);font-size:14px;line-height:1.6;">
+      ${data.detail}
+      </p>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;gap:12px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--gold);">📱 SMS alerts active</span>
+        <span style="font-size:12px;color:rgba(255,255,255,0.5);">
+        Last updated: ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+        </span>
+      </div>
+    `;
+
+    resultDiv.classList.add('visible');
+
+    showNotification('Application status found ✓');
+
+  } catch (err) {
+
+    console.error(err);
+    showNotification('Server error ⚠️');
+
+  }
+
+}
+
+// =================== MAP ===================
+function showOffice(name) {
+  const d = districts.find(x => x.name === name) || { name, address: 'Contact Helpline', phone: '1800-2250-3255', hours: 'Mon-Sat 10am-5pm' };
+  const card = document.getElementById('officeDetail');
+  card.style.display = 'block';
+  card.innerHTML = `
+    <h4>🏛️ ${d.name} District Office</h4>
+    <p>📍 ${d.address}</p>
+    <p>📞 ${d.phone}</p>
+    <p>⏰ ${d.hours}</p>
+    <button onclick="copyContact('${d.phone}')" style="margin-top:10px;background:var(--forest);color:white;border:none;padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:700;">Copy Contact</button>
+  `;
+}
+
+function copyContact(phone) {
+  navigator.clipboard?.writeText(phone);
+  showNotification(`Phone number copied: ${phone}`);
+}
+
+function selectDistrict(el, name) {
+  document.querySelectorAll('.district-item').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  showOffice(name);
+}
+
+function filterDistricts() {
+  const kw = document.getElementById('districtSearch').value.toLowerCase();
+  const filtered = districts.filter(d => d.name.toLowerCase().includes(kw));
+  renderDistricts(filtered);
+}
+
+function renderDistricts(list) {
+  const container = document.getElementById('districtList');
+  container.innerHTML = list.map((d, i) => `
+    <div class="district-item ${i===0?'active':''}" onclick="selectDistrict(this, '${d.name}')">
+      <div class="district-dot"></div>
+      <div class="district-info">
+        <h4>${d.name}</h4>
+        <p>${d.offices} sub-offices · ${d.phone}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =================== STORIES ===================
+function renderStories() {
+  const grid = document.getElementById('storiesGrid');
+  grid.innerHTML = stories.map(s => `
+    <div class="story-card fade-in">
+      <div class="story-avatar">${s.avatar}</div>
+      <p>"${s.quote}"</p>
+      <div class="story-person">
+        <h4>${s.name}</h4>
+        <span>📍 ${s.location}</span>
+      </div>
+      <span class="story-scheme-tag">${s.scheme}</span>
+    </div>
+  `).join('');
+  observeFadeIns();
+}
+
+// =================== DOWNLOAD FORM ===================
+function downloadForm(id) {
+  const s = ALL_SCHEMES.find(x => x.id === id);
+  showNotification(`Downloading ${s?.name} application form... ⬇`);
+  const content = `APPLICATION FORM\n================\nScheme: ${s?.name}\nDepartment: ${s?.deptLabel}\nLevel: ${s?.level || 'N/A'}\n\nbenefits: ${s?.benefits}\n\nELIGIBILITY:\n${s?.eligDesc || 'As per scheme guidelines'}\n\nHOW TO APPLY:\n${s?.appSteps || 'Visit your nearest district office'}\n\nREQUIRED DOCUMENTS:\n${s?.docs || 'Aadhaar Card, Income Certificate, Bank Passbook'}\n\n---\nApplicant Name: ___________________________\nFather/Husband Name: ___________________________\nDate of Birth: ___________________________\nAadhaar Number: ___________________________\nAddress: ___________________________\nDistrict: ___________________________\nIncome: ___________________________\nBank Account No: ___________________________\nIFSC Code: ___________________________\n\nDeclaration: I hereby declare the above information is correct.\n\nSignature: ___________________________\nDate: ___________________________\n\nFor Office Use:\nApplication ID: ___________________________\nDate of Receipt: ___________________________\nOfficer Signature: ___________________________`;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(s?.name||'Scheme').substring(0,40).replace(/[\s\/]+/g,'_')}_Form.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// =================== UTILS ===================
+function showNotification(msg) {
+  const el = document.getElementById('notification');
+  el.innerHTML = `✅ ${msg}`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function observeFadeIns() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.05 });
+  document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
+}
+
+
+
+
+// =================== TRANSLATIONS ===================
+const translations = {
+  en: {
+    portalSubtitle:"Karnataka Government Schemes Portal",
+    navSchemes:"Schemes", navTrack:"Track Status", navGuide:"Apply Guide",
+    navDistrict:"District Offices", navStories:"Success Stories",
+    listenBtn:"🔊 Listen", speakBtn:"🎤 Speak",
+    heroTitle:"Government<br>Schemes for<br>Every Citizen",
+    heroDesc:"Access 3,400+ government welfare schemes. Search by eligibility, get AI explanations in your language, and track your application — all in one place.",
+    statSchemes:"Active Schemes", statDepts:"Departments", statDistricts:"Districts", statBeneficiaries:"Beneficiaries",
+    findYourScheme:"Find Your Scheme",
+    searchDesc:"Search 3,400+ government schemes by your eligibility",
+    department:"Department", allDepts:"All Departments",
+    levelLabel:"Level", anyLevel:"Any Level",
+    category:"Category", any:"Any",
+    catFarmer:"Farmer", catStudent:"Student", catWomen:"Women", catBpl:"BPL Family", catDisabled:"Differently Abled",
+    searchKeywordLabel:"Search by Name/Keyword",
+    searchPlaceholder:"e.g., scholarship, housing, loan, pension...",
+    searchBtn:"🔍 Search Schemes",
+    allSchemesBadge:"📋 All Schemes",
+    browseByDept:"Browse by Department",
+    browseDesc:"3,400+ welfare schemes — find, understand, and apply in your language",
+    tabAll:"🏛️ All", tabAgri:"🌾 Agriculture", tabEdu:"🎓 Education", tabHealth:"🏥 Health",
+    tabWomen:"👩 Women & Child", tabHousing:"🏠 Housing", tabSocial:"🤝 Social Welfare", tabLabour:"👷 Labour & Skills",
+    appIdPlaceholder:"Enter Application ID (e.g., KAR-2025-AGRI-001234)",
+    trackNow:"🔍 Track Now",
+  },
+  kn: {
+    portalSubtitle:"ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಯೋಜನೆಗಳ ಪೋರ್ಟಲ್",
+    navSchemes:"ಯೋಜನೆಗಳು", navTrack:"ಸ್ಥಿತಿ ತಿಳಿಯಿರಿ", navGuide:"ಅರ್ಜಿ ಮಾರ್ಗದರ್ಶಿ",
+    navDistrict:"ಜಿಲ್ಲಾ ಕಚೇರಿಗಳು", navStories:"ಯಶಸ್ಸಿನ ಕಥೆಗಳು",
+    listenBtn:"🔊 ಕೇಳಿ", speakBtn:"🎤 ಮಾತಾಡಿ",
+    heroTitle:"ಪ್ರತಿ ನಾಗರಿಕರಿಗೂ<br>ಸರ್ಕಾರಿ<br>ಯೋಜನೆಗಳು",
+    heroDesc:"3,400+ ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ. ಅರ್ಹತೆ ಆಧಾರದಲ್ಲಿ ಹುಡುಕಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ AI ವಿವರಣೆ ಪಡೆಯಿರಿ.",
+    statSchemes:"ಸಕ್ರಿಯ ಯೋಜನೆಗಳು", statDepts:"ಇಲಾಖೆಗಳು", statDistricts:"ಜಿಲ್ಲೆಗಳು", statBeneficiaries:"ಫಲಾನುಭವಿಗಳು",
+    findYourScheme:"ನಿಮ್ಮ ಯೋಜನೆ ಹುಡುಕಿ",
+    searchDesc:"ನಿಮ್ಮ ಅರ್ಹತೆ ಆಧಾರದಲ್ಲಿ 3,400+ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",
+    department:"ಇಲಾಖೆ", allDepts:"ಎಲ್ಲ ಇಲಾಖೆಗಳು",
+    levelLabel:"ಮಟ್ಟ", anyLevel:"ಯಾವುದಾದರೂ ಮಟ್ಟ",
+    category:"ವರ್ಗ", any:"ಯಾವುದಾದರೂ",
+    catFarmer:"ರೈತ", catStudent:"ವಿದ್ಯಾರ್ಥಿ", catWomen:"ಮಹಿಳೆ", catBpl:"ಬಡತನ ರೇಖೆ ಕೆಳಗಿನ ಕುಟುಂಬ", catDisabled:"ವಿಕಲಚೇತನ",
+    searchKeywordLabel:"ಹೆಸರು/ಕೀವರ್ಡ್ ಮೂಲಕ ಹುಡುಕಿ",
+    searchPlaceholder:"ಉದಾ., ವೃತ್ತಿ, ವಸತಿ, ಸಾಲ, ಪಿಂಚಣಿ...",
+    searchBtn:"🔍 ಯೋಜನೆ ಹುಡುಕಿ",
+    allSchemesBadge:"📋 ಎಲ್ಲ ಯೋಜನೆಗಳು",
+    browseByDept:"ಇಲಾಖೆ ಪ್ರಕಾರ ನೋಡಿ",
+    browseDesc:"3,400+ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳು — ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹುಡುಕಿ ಮತ್ತು ಅರ್ಜಿ ಸಲ್ಲಿಸಿ",
+    tabAll:"🏛️ ಎಲ್ಲ", tabAgri:"🌾 ಕೃಷಿ", tabEdu:"🎓 ಶಿಕ್ಷಣ", tabHealth:"🏥 ಆರೋಗ್ಯ",
+    tabWomen:"👩 ಮಹಿಳಾ ಮತ್ತು ಮಕ್ಕಳು", tabHousing:"🏠 ವಸತಿ", tabSocial:"🤝 ಸಮಾಜ ಕಲ್ಯಾಣ", tabLabour:"👷 ಕಾರ್ಮಿಕ",
+    appIdPlaceholder:"ಅರ್ಜಿ ಐಡಿ ನಮೂದಿಸಿ (ಉದಾ., KAR-2025-AGRI-001234)",
+    trackNow:"🔍 ಈಗ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ",
+  },
+  hi: {
+    portalSubtitle:"कर्नाटक सरकार योजना पोर्टल",
+    navSchemes:"योजनाएं", navTrack:"स्थिति जांचें", navGuide:"आवेदन गाइड",
+    navDistrict:"जिला कार्यालय", navStories:"सफलता की कहानियां",
+    listenBtn:"🔊 सुनें", speakBtn:"🎤 बोलें",
+    heroTitle:"हर नागरिक के लिए<br>सरकारी<br>योजनाएं",
+    heroDesc:"3,400+ कर्नाटक सरकार की कल्याण योजनाएं खोजें। पात्रता के अनुसार खोजें, अपनी भाषा में AI विवरण पाएं।",
+    statSchemes:"सक्रिय योजनाएं", statDepts:"विभाग", statDistricts:"जिले", statBeneficiaries:"लाभार्थी",
+    findYourScheme:"अपनी योजना खोजें",
+    searchDesc:"अपनी पात्रता के अनुसार 3,400+ सरकारी योजनाएं खोजें",
+    department:"विभाग", allDepts:"सभी विभाग",
+    levelLabel:"स्तर", anyLevel:"कोई भी स्तर",
+    category:"श्रेणी", any:"कोई भी",
+    catFarmer:"किसान", catStudent:"छात्र", catWomen:"महिला", catBpl:"बीपीएल परिवार", catDisabled:"दिव्यांग",
+    searchKeywordLabel:"नाम/कीवर्ड से खोजें",
+    searchPlaceholder:"जैसे, छात्रवृत्ति, आवास, ऋण, पेंशन...",
+    searchBtn:"🔍 योजना खोजें",
+    allSchemesBadge:"📋 सभी योजनाएं",
+    browseByDept:"विभाग के अनुसार देखें",
+    browseDesc:"3,400+ कल्याण योजनाएं — अपनी भाषा में खोजें और आवेदन करें",
+    tabAll:"🏛️ सभी", tabAgri:"🌾 कृषि", tabEdu:"🎓 शिक्षा", tabHealth:"🏥 स्वास्थ्य",
+    tabWomen:"👩 महिला और बाल", tabHousing:"🏠 आवास", tabSocial:"🤝 सामाजिक कल्याण", tabLabour:"👷 श्रम",
+    appIdPlaceholder:"आवेदन आईडी दर्ज करें (जैसे, KAR-2025-AGRI-001234)",
+    trackNow:"🔍 अभी ट्रैक करें",
+  },
+  ta: {
+    portalSubtitle:"கர்நாடக அரசு திட்டங்கள் போர்டல்",
+    navSchemes:"திட்டங்கள்", navTrack:"நிலை சரிபார்க்கவும்", navGuide:"விண்ணப்ப வழிகாட்டி",
+    navDistrict:"மாவட்ட அலுவலகங்கள்", navStories:"வெற்றிக் கதைகள்",
+    listenBtn:"🔊 கேளுங்கள்", speakBtn:"🎤 பேசுங்கள்",
+    heroTitle:"ஒவ்வொரு குடிமகனுக்கும்<br>அரசு<br>திட்டங்கள்",
+    heroDesc:"3,400+ கர்நாடக அரசு நலத் திட்டங்களை அணுகுங்கள். தகுதியின் அடிப்படையில் தேடுங்கள், உங்கள் மொழியில் AI விளக்கம் பெறுங்கள்.",
+    statSchemes:"செயலில் திட்டங்கள்", statDepts:"துறைகள்", statDistricts:"மாவட்டங்கள்", statBeneficiaries:"பயனாளிகள்",
+    findYourScheme:"உங்கள் திட்டம் கண்டுபிடி",
+    searchDesc:"உங்கள் தகுதியின் அடிப்படையில் 3,400+ திட்டங்களை தேடுங்கள்",
+    department:"துறை", allDepts:"அனைத்து துறைகளும்",
+    levelLabel:"நிலை", anyLevel:"எந்த நிலையும்",
+    category:"வகை", any:"எதுவும்",
+    catFarmer:"விவசாயி", catStudent:"மாணவர்", catWomen:"பெண்", catBpl:"BPL குடும்பம்", catDisabled:"மாற்றுத்திறனாளி",
+    searchKeywordLabel:"பெயர்/முக்கியசொல் மூலம் தேடுங்கள்",
+    searchPlaceholder:"எ.கா., உதவித்தொகை, வீடு, கடன், ஓய்வூதியம்...",
+    searchBtn:"🔍 திட்டங்களை தேடுங்கள்",
+    allSchemesBadge:"📋 அனைத்து திட்டங்கள்",
+    browseByDept:"துறை வாரியாக பார்வையிடுங்கள்",
+    browseDesc:"3,400+ நலத் திட்டங்கள் — உங்கள் மொழியில் தேடி விண்ணப்பிக்கவும்",
+    tabAll:"🏛️ அனைத்தும்", tabAgri:"🌾 வேளாண்மை", tabEdu:"🎓 கல்வி", tabHealth:"🏥 சுகாதாரம்",
+    tabWomen:"👩 பெண்கள் மற்றும் குழந்தைகள்", tabHousing:"🏠 வீட்டு வசதி", tabSocial:"🤝 சமூக நலன்", tabLabour:"👷 தொழிலாளர்",
+    appIdPlaceholder:"விண்ணப்ப ஐடி உள்ளிடுங்கள் (எ.கா., KAR-2025-AGRI-001234)",
+    trackNow:"🔍 இப்போதே கண்காணி",
+  },
+  te: {
+    portalSubtitle:"కర్ణాటక ప్రభుత్వ పథకాల పోర్టల్",
+    navSchemes:"పథకాలు", navTrack:"స్థితి తనిఖీ", navGuide:"దరఖాస్తు గైడ్",
+    navDistrict:"జిల్లా కార్యాలయాలు", navStories:"విజయ గాథలు",
+    listenBtn:"🔊 వినండి", speakBtn:"🎤 మాట్లాడండి",
+    heroTitle:"ప్రతి పౌరుడికి<br>ప్రభుత్వ<br>పథకాలు",
+    heroDesc:"3,400+ కర్ణాటక ప్రభుత్వ సంక్షేమ పథకాలను యాక్సెస్ చేయండి. అర్హత ఆధారంగా వెతకండి, మీ భాషలో AI వివరణ పొందండి.",
+    statSchemes:"క్రియాశీల పథకాలు", statDepts:"విభాగాలు", statDistricts:"జిల్లాలు", statBeneficiaries:"లబ్ధిదారులు",
+    findYourScheme:"మీ పథకం కనుగొనండి",
+    searchDesc:"మీ అర్హత ప్రకారం 3,400+ పథకాలు వెతకండి",
+    department:"విభాగం", allDepts:"అన్ని విభాగాలు",
+    levelLabel:"స్థాయి", anyLevel:"ఏదైనా స్థాయి",
+    category:"వర్గం", any:"ఏదైనా",
+    catFarmer:"రైతు", catStudent:"విద్యార్థి", catWomen:"మహిళ", catBpl:"BPL కుటుంబం", catDisabled:"వికలాంగుడు",
+    searchKeywordLabel:"పేరు/కీవర్డ్ ద్వారా వెతకండి",
+    searchPlaceholder:"ఉదా., స్కాలర్‌షిప్, నివాసం, రుణం, పెన్షన్...",
+    searchBtn:"🔍 పథకాలు వెతకండి",
+    allSchemesBadge:"📋 అన్ని పథకాలు",
+    browseByDept:"విభాగం వారీగా చూడండి",
+    browseDesc:"3,400+ సంక్షేమ పథకాలు — మీ భాషలో వెతకండి మరియు దరఖాస్తు చేయండి",
+    tabAll:"🏛️ అన్నీ", tabAgri:"🌾 వ్యవసాయం", tabEdu:"🎓 విద్య", tabHealth:"🏥 ఆరోగ్యం",
+    tabWomen:"👩 మహిళలు", tabHousing:"🏠 నివాసం", tabSocial:"🤝 సమాజ సంక్షేమం", tabLabour:"👷 కార్మికులు",
+    appIdPlaceholder:"దరఖాస్తు ID నమోదు చేయండి (ఉదా., KAR-2025-AGRI-001234)",
+    trackNow:"🔍 ఇప్పుడే ట్రాక్ చేయండి",
+  },
+  ml: {
+    portalSubtitle:"കർണാടക സർക്കാർ പദ്ധതികൾ പോർട്ടൽ",
+    navSchemes:"പദ്ധതികൾ", navTrack:"നില പരിശോധിക്കുക", navGuide:"അപേക്ഷ ഗൈഡ്",
+    navDistrict:"ജില്ലാ ഓഫീസുകൾ", navStories:"വിജയ കഥകൾ",
+    listenBtn:"🔊 കേൾക്കുക", speakBtn:"🎤 സംസാരിക്കുക",
+    heroTitle:"ഓരോ പൗരനും<br>സർക്കാർ<br>പദ്ധതികൾ",
+    heroDesc:"3,400+ കർണാടക സർക്കാർ ക്ഷേമ പദ്ധതികൾ ആക്സസ് ചെയ്യുക. അർഹത അനുസരിച്ച് തിരയുക, നിങ്ങളുടെ ഭാഷയിൽ AI വിശദീകരണം നേടുക.",
+    statSchemes:"സജീവ പദ്ധതികൾ", statDepts:"വകുപ്പുകൾ", statDistricts:"ജില്ലകൾ", statBeneficiaries:"ഗുണഭോക്താക്കൾ",
+    findYourScheme:"നിങ്ങളുടെ പദ്ധതി കണ്ടെത്തുക",
+    searchDesc:"നിങ്ങളുടെ അർഹത അനുസരിച്ച് 3,400+ പദ്ധതികൾ തിരയുക",
+    department:"വകുപ്പ്", allDepts:"എല്ലാ വകുപ്പുകളും",
+    levelLabel:"തലം", anyLevel:"ഏതെങ്കിലും തലം",
+    category:"വിഭാഗം", any:"ഏതെങ്കിലും",
+    catFarmer:"കർഷകൻ", catStudent:"വിദ്യാർത്ഥി", catWomen:"സ്ത്രീ", catBpl:"BPL കുടുംബം", catDisabled:"വൈകല്യമുള്ളവർ",
+    searchKeywordLabel:"പേര്/കീവേഡ് ഉപയോഗിച്ച് തിരയുക",
+    searchPlaceholder:"ഉദാ., സ്കോളർഷിപ്, ഭവനം, വായ്പ, പെൻഷൻ...",
+    searchBtn:"🔍 പദ്ധതികൾ തിരയുക",
+    allSchemesBadge:"📋 എല്ലാ പദ്ധതികളും",
+    browseByDept:"വകുപ്പ് അനുസരിച്ച് ബ്രൗസ് ചെയ്യുക",
+    browseDesc:"3,400+ ക്ഷേമ പദ്ധതികൾ — നിങ്ങളുടെ ഭാഷയിൽ തിരയുക, അപേക്ഷിക്കുക",
+    tabAll:"🏛️ എല്ലാം", tabAgri:"🌾 കൃഷി", tabEdu:"🎓 വിദ്യാഭ്യാസം", tabHealth:"🏥 ആരോഗ്യം",
+    tabWomen:"👩 സ്ത്രീ, ശിശു", tabHousing:"🏠 ഭവനം", tabSocial:"🤝 സാമൂഹ്യ ക്ഷേമം", tabLabour:"👷 തൊഴിൽ",
+    appIdPlaceholder:"അപേക്ഷ ID നൽകുക (ഉദാ., KAR-2025-AGRI-001234)",
+    trackNow:"🔍 ഇപ്പോൾ ട്രാക്ക് ചെയ്യുക",
+  },
+};
+
+// Returns translation or null (never the raw key — avoids corrupting elements)
+function getT(key) {
+  const t = translations[currentLang] || translations['en'];
+  return (t && t[key] !== undefined) ? t[key] : (translations['en'][key] !== undefined ? translations['en'][key] : null);
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const text = getT(key);
+    if (text === null || text === undefined) return; // skip unknown keys
+    if (el.id === 'ttsBtn' && isTTSActive) return;
+    if (el.id === 'micBtn' && isListening) return;
+    el.innerHTML = text;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    const text = getT(key);
+    if (text !== null && text !== undefined) el.placeholder = text;
+  });
+  document.documentElement.lang = currentLang;
+}
+async function aiExplain(schemeName, description) {
+
+  try {
+
+    const response = await fetch(`${API_BASE}/ai/explain`, {
+
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        scheme: schemeName,
+        description: description
+      })
+
+    });
+
+    const data = await response.json();
+
+    return data.explanation;
+
+  } catch (err) {
+
+    console.error(err);
+    return "AI explanation unavailable.";
+
+  }
+
+}
+
+async function explainSchemeWithAI(index) {
+
+  const scheme = ALL_SCHEMES.find(s => s.id === index);
+  if (!scheme) return;
+
+  const langName = languages.find(l => l.code === currentLang)?.name || "English";
+
+  const btn = document.getElementById("aiExplainBtn");
+  const box = document.getElementById("aiExplanationBox");
+  const text = document.getElementById("aiExplanationText");
+
+  btn.innerText = "Generating AI explanation...";
+  btn.disabled = true;
+
+  text.innerText = "AI is generating a simple explanation...";
+  box.classList.add("visible");
+
+  try {
+
+    const response = await fetch(`${API_BASE}/ai/explain`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        scheme: scheme.name,
+        description: scheme.desc || scheme.benefit || scheme.name,
+        language: langName
+      })
+    });
+
+    const data = await response.json();
+
+    let clean = data.explanation;
+
+    // remove "Explain in Hindi" type text
+    clean = clean.replace(/Explain.*?:/gi, "");
+
+    text.innerText = clean.trim();
+    speakAIExplanation();
+
+  } catch (err) {
+
+    console.error(err);
+    text.innerText = "⚠️ AI explanation failed. Please try again.";
+
+  }
+
+  btn.innerText = "✨ Explain this scheme in simple language";
+  btn.disabled = false;
+
+}
+
+// =================== INIT ===================
+function init() {
+  filteredSchemes = [...ALL_SCHEMES];
+  renderSchemes(filteredSchemes, currentPage);
+  renderDistricts(districts);
+  renderStories();
+  renderLangGrid();
+  applyTranslations();
+  observeFadeIns();
+  
+  document.getElementById('schemeModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+  document.getElementById('langModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeLangModal(); });
+  document.getElementById('appIdInput').addEventListener('keydown', e => { if (e.key === 'Enter') trackApplication(); });
+  document.getElementById('searchKeyword').addEventListener('keydown', e => { if (e.key === 'Enter') filterSchemes(); });
+  
+  setTimeout(() => showOffice('Bengaluru Urban'), 500);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
